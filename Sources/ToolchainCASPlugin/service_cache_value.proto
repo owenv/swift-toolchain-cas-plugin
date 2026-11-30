@@ -1,0 +1,44 @@
+//===----------------------------------------------------------------------===//
+//
+// This source file is part of the Swift open source project
+//
+// Copyright (c) 2026 Apple Inc. and the Swift project authors
+// Licensed under Apache License v2.0
+//
+// See https://swift.org/LICENSE.txt for license information
+// See https://swift.org/CONTRIBUTORS.txt for the list of Swift project authors
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+//===----------------------------------------------------------------------===//
+
+syntax = "proto3";
+
+package toolchain_cas_plugin;
+
+message ServiceCacheValue {
+    Blob data = 1;
+    repeated Blob refs = 2;
+}
+
+message Blob {
+    oneof contents {
+        bytes embedded_data = 1;
+        CASIDInfo cas_id = 2;
+    }
+}
+
+message CASIDInfo {
+    bytes on_disk_id = 1;
+    optional bytes service_id = 2;
+    bool is_packed_object = 3;
+    bool transfer_by_file = 4;
+}
+
+message PackedCASObject {
+    message PackedNode {
+        bytes data = 1;
+        repeated int32 refs = 2;
+    }
+    repeated PackedNode nodes = 1;
+}
