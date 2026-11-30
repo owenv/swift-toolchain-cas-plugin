@@ -1,0 +1,3 @@
+module ToolchainCASPlugin_CAPI {
+  header "ToolchainCASPlugin_CAPI.h"
+}
