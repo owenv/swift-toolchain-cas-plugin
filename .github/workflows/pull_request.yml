@@ -1,0 +1,29 @@
+name: Pull request
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Test
+    uses: swiftlang/github-workflows/.github/workflows/swift_package_test.yml@0.0.19
+    with:
+      # Linux
+      linux_os_versions: '["jammy", "noble"]'
+      linux_swift_versions: '["nightly-main", "nightly-6.4.x"]'
+      linux_host_archs: '["x86_64", "aarch64"]'
+      linux_build_command: 'swift test'
+      # macOS
+      enable_macos_checks: true
+      macos_xcode_versions: '["swift_6.4"]'
+      macos_build_command: 'swift test'
+      # Windows - disabled pending remaining bringup
+      enable_windows_checks: false
