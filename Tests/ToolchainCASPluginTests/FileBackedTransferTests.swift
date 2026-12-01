@@ -12,6 +12,8 @@
 //
 //===----------------------------------------------------------------------===//
 
+#if GRPCSupport
+
 import Foundation
 import LLOnDiskCAS
 import Testing
@@ -211,3 +213,5 @@ struct FileBackedTransferTests {
         }
     }
 }
+
+#endif  // GRPCSupport

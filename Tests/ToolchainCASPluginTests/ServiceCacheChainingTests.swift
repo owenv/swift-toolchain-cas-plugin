@@ -12,6 +12,8 @@
 //
 //===----------------------------------------------------------------------===//
 
+#if GRPCSupport
+
 import Foundation
 import LLOnDiskCAS
 import Testing
@@ -197,19 +199,4 @@ struct ServiceCacheChainingTests {
     }
 }
 
-@discardableResult
-func withTemporaryDirectory<Result>(
-    prefix: String = "TemporaryDirectory",
-    removeTreeOnDeinit: Bool = true,
-    _ body: (String) throws -> Result
-) throws -> Result {
-    let tmpDir = NSTemporaryDirectory().appending("\(prefix)-\(UUID().uuidString)")
-    try? FileManager.default.createDirectory(atPath: tmpDir, withIntermediateDirectories: true, attributes: nil)
-
-    defer {
-        if removeTreeOnDeinit {
-            _ = try? FileManager.default.removeItem(atPath: tmpDir)
-        }
-    }
-    return try body(tmpDir)
-}
+#endif  // GRPCSupport

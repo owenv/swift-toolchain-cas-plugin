@@ -31,6 +31,13 @@ let package = Package(
             targets: ["LLOnDiskCAS"]
         ),
     ],
+    traits: [
+        .trait(
+            name: "GRPCSupport",
+            description: "Support for connecting to a caching daemon via GRPC over a Unix domain socket"
+        ),
+        .default(enabledTraits: []),
+    ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-protobuf.git", from: "1.38.1"),
         .package(url: "https://github.com/grpc/grpc-swift-2.git", from: "2.0.0"),
@@ -95,9 +102,9 @@ let package = Package(
         .target(
             name: "CompilationCacheServiceModel",
             dependencies: [
-                .product(name: "GRPCCore", package: "grpc-swift-2"),
-                .product(name: "GRPCProtobuf", package: "grpc-swift-protobuf"),
-                .product(name: "SwiftProtobuf", package: "swift-protobuf"),
+                .product(name: "GRPCCore", package: "grpc-swift-2", condition: .when(traits: ["GRPCSupport"])),
+                .product(name: "GRPCProtobuf", package: "grpc-swift-protobuf", condition: .when(traits: ["GRPCSupport"])),
+                .product(name: "SwiftProtobuf", package: "swift-protobuf", condition: .when(traits: ["GRPCSupport"])),
             ],
             exclude: ["compilation_caching_cas.proto", "compilation_caching_kv.proto"]
         ),
@@ -108,12 +115,16 @@ let package = Package(
         .target(
             name: "ToolchainCASPlugin",
             dependencies: [
-                "CompilationCacheServiceModel",
+                .target(name: "CompilationCacheServiceModel", condition: .when(traits: ["GRPCSupport"])),
                 "ToolchainCASPlugin_CAPI",
                 "LLOnDiskCAS",
-                .product(name: "GRPCCore", package: "grpc-swift-2"),
-                .product(name: "GRPCNIOTransportHTTP2Posix", package: "grpc-swift-nio-transport"),
-                .product(name: "SwiftProtobuf", package: "swift-protobuf"),
+                .product(name: "GRPCCore", package: "grpc-swift-2", condition: .when(traits: ["GRPCSupport"])),
+                .product(
+                    name: "GRPCNIOTransportHTTP2Posix",
+                    package: "grpc-swift-nio-transport",
+                    condition: .when(traits: ["GRPCSupport"])
+                ),
+                .product(name: "SwiftProtobuf", package: "swift-protobuf", condition: .when(traits: ["GRPCSupport"])),
             ],
             exclude: ["service_cache_value.proto"]
         ),
@@ -130,9 +141,13 @@ let package = Package(
             name: "ToolchainCASPluginTests",
             dependencies: [
                 "ToolchainCASPlugin",
-                "CompilationCacheServiceModel",
-                .product(name: "GRPCCore", package: "grpc-swift-2"),
-                .product(name: "GRPCNIOTransportHTTP2Posix", package: "grpc-swift-nio-transport"),
+                .target(name: "CompilationCacheServiceModel", condition: .when(traits: ["GRPCSupport"])),
+                .product(name: "GRPCCore", package: "grpc-swift-2", condition: .when(traits: ["GRPCSupport"])),
+                .product(
+                    name: "GRPCNIOTransportHTTP2Posix",
+                    package: "grpc-swift-nio-transport",
+                    condition: .when(traits: ["GRPCSupport"])
+                ),
             ]
         ),
 

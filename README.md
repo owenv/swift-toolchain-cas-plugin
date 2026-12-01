@@ -9,17 +9,16 @@ CAS-enabled toolchain loads via `-fcas-plugin-path`.
 
 ## Regenerating the service model
 
-`Sources/CompilationCacheServiceModel/*.grpc.swift` and `*.pb.swift` are checked
-in so that building needs no `protoc`. To regenerate the sources after editing
-a `.proto`, build `protoc-gen-grpc-swift-2` from
-[grpc-swift-protobuf](https://github.com/grpc/grpc-swift-protobuf), put it on
-`PATH`, and run:
+`Sources/CompilationCacheServiceModel/*.grpc.swift` and `*.pb.swift`, and
+`Sources/ToolchainCASPlugin/service_cache_value.pb.swift`, are checked in so
+that building needs no `protoc`. To regenerate them after editing a `.proto`,
+put `protoc-gen-swift` from [swift-protobuf](https://github.com/apple/swift-protobuf)
+and `protoc-gen-grpc-swift-2` from
+[grpc-swift-protobuf](https://github.com/grpc/grpc-swift-protobuf) on `PATH`,
+and run:
 
 ```
-protoc --proto_path=Sources/CompilationCacheServiceModel \
-    --grpc-swift-2_out=Sources/CompilationCacheServiceModel \
-    --grpc-swift-2_opt=Client=true,Server=false,Visibility=Public,FileNaming=FullPath \
-    Sources/CompilationCacheServiceModel/compilation_caching_*.proto
+Utilities/generate-protos.sh
 ```
 
 ## Updating the vendored LLVM sources

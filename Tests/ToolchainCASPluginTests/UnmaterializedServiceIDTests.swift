@@ -12,6 +12,8 @@
 //
 //===----------------------------------------------------------------------===//
 
+#if GRPCSupport
+
 import Foundation
 import LLOnDiskCAS
 import Testing
@@ -102,3 +104,5 @@ struct UnmaterializedServiceIDTests {
         #expect(decoded.transferByFile)
     }
 }
+
+#endif  // GRPCSupport

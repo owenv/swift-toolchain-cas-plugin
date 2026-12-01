@@ -16,6 +16,8 @@
 //
 //===----------------------------------------------------------------------===//
 
+#if GRPCSupport
+
 #if canImport(FoundationEssentials)
 import FoundationEssentials
 #else
@@ -1093,3 +1095,5 @@ nonisolated extension CompilationCacheService_Cas_V1_CASLoadResponse: SwiftProto
 nonisolated extension CompilationCacheService_Cas_V1_CASLoadResponse.Outcome: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0ERROR\0\u{1}OBJECT_NOT_FOUND\0\u{1}SUCCESS\0")
 }
+
+#endif  // GRPCSupport

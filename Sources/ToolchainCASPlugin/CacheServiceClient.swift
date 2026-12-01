@@ -12,6 +12,8 @@
 //
 //===----------------------------------------------------------------------===//
 
+#if GRPCSupport
+
 import CompilationCacheServiceModel
 import Foundation
 import GRPCCore
@@ -615,3 +617,5 @@ func copyWithHardLink(
     try linkOrCopyFile(from: filePath, to: destPath)
     return destPath
 }
+
+#endif  // GRPCSupport
