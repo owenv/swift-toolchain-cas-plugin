@@ -13,13 +13,15 @@
 ##
 ##===----------------------------------------------------------------------===##
 
-# Regenerates the checked-in Swift sources for the service's `.proto` files.
+# Regenerates the checked-in Swift sources for the service's `.proto` files,
+# and wraps each in `#if GRPCSupport`
 
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 protoc="${PROTOC:-protoc}"
+trait=GRPCSupport
 model_dir=Sources/CompilationCacheServiceModel
 plugin_dir=Sources/ToolchainCASPlugin
 
@@ -34,3 +36,23 @@ plugin_dir=Sources/ToolchainCASPlugin
     --swift_out="$plugin_dir" \
     --swift_opt=Visibility=Public,FileNaming=FullPath \
     "$plugin_dir"/service_cache_value.proto
+
+wrap_in_trait_condition() {
+    local file="$1"
+    local tmp
+    tmp="$(mktemp)"
+    awk -v trait="$trait" '
+        !opened && $0 != "" && $0 !~ /^\/\// { print "#if " trait "\n"; opened = 1 }
+        { print }
+        END { print "\n#endif  // " trait }
+    ' "$file" >"$tmp"
+    mv "$tmp" "$file"
+}
+
+for file in \
+    "$model_dir"/compilation_caching_*.pb.swift \
+    "$model_dir"/compilation_caching_*.grpc.swift \
+    "$plugin_dir"/service_cache_value.pb.swift
+do
+    wrap_in_trait_condition "$file"
+done

@@ -16,6 +16,8 @@
 // For information on using the generated types, please see the documentation:
 //   https://github.com/grpc/grpc-swift-2
 
+#if GRPCSupport
+
 import GRPCCore
 import GRPCProtobuf
 
@@ -532,3 +534,5 @@ extension CompilationCacheService_Keyvalue_V1_KeyValueDB.ClientProtocol {
         )
     }
 }
+
+#endif  // GRPCSupport

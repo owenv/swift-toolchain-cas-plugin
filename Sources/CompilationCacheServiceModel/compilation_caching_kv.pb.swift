@@ -16,6 +16,8 @@
 //
 //===----------------------------------------------------------------------===//
 
+#if GRPCSupport
+
 #if canImport(FoundationEssentials)
 import FoundationEssentials
 #else
@@ -431,3 +433,5 @@ nonisolated extension CompilationCacheService_Keyvalue_V1_ResponseError: SwiftPr
     return true
   }
 }
+
+#endif  // GRPCSupport

@@ -164,6 +164,7 @@ struct CASOptionsTests {
         }
     }
 
+    #if GRPCSupport
     /// Connecting is lazy, so a cache can be created before the service is up.
     @Test func servicePathIsNotContactedAtCreation() throws {
         try withTemporaryDirectory(prefix: "CASOptionsTests-" + #function) { tmpDir in
@@ -179,4 +180,21 @@ struct CASOptionsTests {
             #expect(cache.hasService)
         }
     }
+    #else
+    @Test func servicePathIsRejectedWithoutRemoteServiceSupport() throws {
+        try withTemporaryDirectory(prefix: "CASOptionsTests-" + #function) { tmpDir in
+            let options = CASOptions()
+            options.dbPath = tmpDir
+            try options.setOption(name: "service-path", value: tmpDir + "/service.sock")
+
+            #expect(
+                throws: CompilationCacheError(
+                    "a cache service path was set, but this plugin was built without the 'GRPCSupport' trait"
+                )
+            ) {
+                try UnmanagedCompilationCache.create(opts: options)
+            }
+        }
+    }
+    #endif
 }

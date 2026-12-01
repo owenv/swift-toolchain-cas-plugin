@@ -57,36 +57,57 @@ typealias GlobalObjectID = GlobalResult<ObjectID>
 
 struct UnmanagedCompilationCache {
     let ondiskDB: UnmanagedLLOnDiskCAS
+    #if GRPCSupport
     let serviceClient: CacheServiceClient?
+    #endif
 
     static func create(opts: CASOptions) throws -> UnmanagedCompilationCache {
         let casPath = try opts.onDiskCASPath()
+        #if GRPCSupport
         let ondiskDB = try UnmanagedLLOnDiskCAS.create(path: casPath)
         let serviceClient = try opts.servicePath.map {
             try CacheServiceClient(ondiskDB: ondiskDB, ondiskPath: casPath, servicePath: $0)
         }
         return UnmanagedCompilationCache(ondiskDB: ondiskDB, serviceClient: serviceClient)
+        #else
+        guard opts.servicePath == nil else {
+            throw CompilationCacheError(
+                "a cache service path was set, but this plugin was built without the 'GRPCSupport' trait"
+            )
+        }
+        return UnmanagedCompilationCache(ondiskDB: try UnmanagedLLOnDiskCAS.create(path: casPath))
+        #endif
     }
 
     /// Waits for this cache's outstanding service work before releasing the
     /// on-disk CAS, which that work holds an unmanaged handle to. Blocks.
     func dispose() {
+        #if GRPCSupport
         serviceClient?.drain()
+        #endif
         ondiskDB.dispose()
     }
 
     var hasService: Bool {
+        #if GRPCSupport
         return serviceClient != nil
+        #else
+        return false
+        #endif
     }
 
     func containsGlobally(_ id: ObjectID, globally: Bool) throws -> Bool {
         if ondiskDB.contains(id: id) {
             return true
         }
+        #if GRPCSupport
         guard globally && hasService else {
             return false
         }
         return try ondiskDB.hasUnmaterializedServiceID(id)
+        #else
+        return false
+        #endif
     }
 
     func loadObjectGlobally(_ id: ObjectID) throws -> GlobalLoadedObject {
@@ -94,6 +115,7 @@ struct UnmanagedCompilationCache {
         if ondiskObj != nil {
             return .onDisk(ondiskObj)
         }
+        #if GRPCSupport
         guard hasService else {
             return .onDisk(nil)
         }
@@ -119,6 +141,9 @@ struct UnmanagedCompilationCache {
                 return try db.loadObject(loadedID)
             }
         )
+        #else
+        return .onDisk(nil)
+        #endif
     }
 
     func cacheGetGlobally(
@@ -126,6 +151,7 @@ struct UnmanagedCompilationCache {
         globally: Bool
     ) throws -> GlobalObjectID {
         let onDiskID = try ondiskDB.cacheGet(key: key)
+        #if GRPCSupport
         guard globally && hasService else {
             return .onDisk(onDiskID)
         }
@@ -141,6 +167,9 @@ struct UnmanagedCompilationCache {
                 try await session.cacheGet(key: key)
             }
         )
+        #else
+        return .onDisk(onDiskID)
+        #endif
     }
 
     func cachePutGlobally(
@@ -149,6 +178,7 @@ struct UnmanagedCompilationCache {
         globally: Bool
     ) throws -> ServiceOperation<Void>? {
         try ondiskDB.cachePut(key: key, value: value)
+        #if GRPCSupport
         guard globally && hasService else {
             return nil
         }
@@ -158,5 +188,8 @@ struct UnmanagedCompilationCache {
         return try serviceClient!.startOperation { session in
             try await session.cachePut(key: key, value: value)
         }
+        #else
+        return nil
+        #endif
     }
 }

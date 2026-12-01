@@ -13,6 +13,8 @@
 //===----------------------------------------------------------------------===//
 
 // The plugin reaches its service over a Unix domain socket.
+#if GRPCSupport
+
 #if !os(Windows)
 
 import Dispatch
@@ -491,3 +493,5 @@ struct CacheServiceClientTests {
 }
 
 #endif
+
+#endif  // GRPCSupport

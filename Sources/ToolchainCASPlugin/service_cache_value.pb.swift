@@ -22,6 +22,8 @@
 //
 //===----------------------------------------------------------------------===//
 
+#if GRPCSupport
+
 #if canImport(FoundationEssentials)
 import FoundationEssentials
 #else
@@ -367,3 +369,5 @@ nonisolated extension ToolchainCasPlugin_PackedCASObject.PackedNode: SwiftProtob
     return true
   }
 }
+
+#endif  // GRPCSupport

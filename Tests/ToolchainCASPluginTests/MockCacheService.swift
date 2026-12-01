@@ -12,6 +12,8 @@
 //
 //===----------------------------------------------------------------------===//
 
+#if GRPCSupport
+
 #if !os(Windows)
 
 import CompilationCacheServiceModel
@@ -329,3 +331,5 @@ final class MockCacheService: Sendable {
 }
 
 #endif
+
+#endif  // GRPCSupport

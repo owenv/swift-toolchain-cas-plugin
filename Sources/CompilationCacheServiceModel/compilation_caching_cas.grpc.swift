@@ -16,6 +16,8 @@
 // For information on using the generated types, please see the documentation:
 //   https://github.com/grpc/grpc-swift-2
 
+#if GRPCSupport
+
 import GRPCCore
 import GRPCProtobuf
 
@@ -920,3 +922,5 @@ extension CompilationCacheService_Cas_V1_CASDBService.ClientProtocol {
         )
     }
 }
+
+#endif  // GRPCSupport
