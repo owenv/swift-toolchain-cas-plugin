@@ -40,10 +40,13 @@ struct CASOptionsTests {
         let options = Unmanaged<CASOptions>.fromOpaque(c_opts).takeUnretainedValue()
 
         llcas_cas_options_set_ondisk_path(c_opts, "cas")
-        #expect(options.dbPath == FileManager.default.currentDirectoryPath + "/cas")
+        let cwd = URL(fileURLWithPath: FileManager.default.currentDirectoryPath, isDirectory: true)
+        #expect(options.dbPath == cwd.appendingPathComponent("cas", isDirectory: true).path)
 
-        llcas_cas_options_set_ondisk_path(c_opts, "/tmp/cas")
-        #expect(options.dbPath == "/tmp/cas")
+        let absolutePath = FileManager.default.temporaryDirectory
+            .appendingPathComponent("cas", isDirectory: true).path
+        llcas_cas_options_set_ondisk_path(c_opts, absolutePath)
+        #expect(options.dbPath == absolutePath)
     }
 
     @Test func validationRequiresOnDiskPath() {
