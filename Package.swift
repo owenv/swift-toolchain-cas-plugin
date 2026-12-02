@@ -67,6 +67,9 @@ let package = Package(
             cSettings: [
                 .define("NDEBUG", to: "1", .when(configuration: .release)),
                 .unsafeFlags(["-Wno-shorten-64-to-32"], .when(platforms: [.macOS])),
+            ],
+            linkerSettings: [
+                .linkedLibrary("ntdll", .when(platforms: [.windows]))
             ]
         ),
         .target(
