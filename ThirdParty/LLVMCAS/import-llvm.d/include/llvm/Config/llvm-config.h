@@ -37,9 +37,13 @@
 
 #if defined(_WIN32)
 #define LLVM_ON_WIN32 1
+/* Define to 1 if you have the <sysexits.h> header file. */
+#define HAVE_SYSEXITS_H 0
 #else
 /* Define if this is Unixish platform */
 #define LLVM_ON_UNIX 1
+/* Define to 1 if you have the <sysexits.h> header file. */
+#define HAVE_SYSEXITS_H 1
 #endif
 
 /* Define if we have the Intel JIT API runtime support library */
@@ -85,9 +89,6 @@
 
 /* Define if LLVM is using tflite */
 /* #undef LLVM_HAVE_TFLITE */
-
-/* Define to 1 if you have the <sysexits.h> header file. */
-#define HAVE_SYSEXITS_H 1
 
 /* Define if building libLLVM shared library */
 /* #undef LLVM_BUILD_LLVM_DYLIB */
